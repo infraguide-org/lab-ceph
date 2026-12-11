@@ -61,7 +61,7 @@ fi
 # create environment
 
 # vars
-LAB_INFRA_NODES_GR1="dns|proxy|registry"
+LAB_INFRA_NODES_GR1="router|dns|proxy|registry"
 LAB_INFRA_NODES_GR2="deployment|recorder"
 
 ##############################################################################
@@ -78,3 +78,7 @@ print-create-env-commands  | grep -E "name +($LAB_INFRA_NODES_GR2)" | bash -e
 ##############################################################################
 # More nodes
 print-create-env-commands  | grep -v -E "name +($LAB_INFRA_NODES_GR1|$LAB_INFRA_NODES_GR2)" | bash -e
+
+##############################################################################
+# SSH Keys
+scp ~/.ssh/id_ed25519* ~/.ssh/id_rsa* deployment:/home/deploy/.ssh/

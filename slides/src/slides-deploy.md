@@ -151,6 +151,9 @@ $flowUp(deploy, dns)
 
 ---
 # Deploy Ceph with Cephadm
+[//]: # (test: deployment)
+[//]: # (host: deployment)
+[//]: # (user: deploy)
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # as deploy on deployment host                                              📋
@@ -169,6 +172,7 @@ done
 
 ---
 # Deploy Ceph with Cephadm
+[//]: # (test: deployment)
 ![bg right:50% 30%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 #  as deploy on deployment host                                             📋
@@ -180,7 +184,6 @@ CEPH_MON_IP=$(ip -br a | grep strg0 | awk '{print $NF}' | cut -d / -f 1)
 CEPH_PUBLIC_NET="10.20.21.0/24"
 CEPH_CLUSTER_NET="10.20.22.0/24"
 CEPH_IMAGE="registry.lab.nfgd.net/quay/ceph/ceph:v$CEPH_VERSION"
-SPEC="$HOME/ceph/spec.yaml"
 
 cd ~/ceph
 sudo cephadm --image "$CEPH_IMAGE"                     \
@@ -207,6 +210,12 @@ sudo ceph -s
 
 ---
 # Deploy Ceph with Cephadm
+[//]: # (test: deployment)
+[//]: # (check: sleep 900 )
+[//]: # (check: ceph orch ps  \| grep -v STATUS \| grep -v -w running)
+[//]: # (validation: test  "$?" = "1")
+[//]: # (check: ceph osd tree \| grep -E -w osd[.][0-9]+ \| grep -w up)
+[//]: # (check: ceph -s \| grep health \| grep -w HEALTH_OK)
 ![bg right:50% 30%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # Ceph cluster was created, but is not running on all target nodes yet      📋
@@ -239,6 +248,10 @@ sudo chown deploy:deploy -R /etc/ceph/
 
 ---
 # Deploy Ceph with Cephadm
+[//]: # (test: openstack_preps)
+[//]: # (host: deployment)
+[//]: # (user: root)
+[//]: # (check: root)
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ### **Create client keys for OpenStack services**
 ```bash
@@ -284,7 +297,16 @@ done
 
 ---
 # Prepare for OpenStack
+[//]: # (test: openstack_preps)
+[//]: # (check: rbd --id glance        ls images)
+[//]: # (check: rbd --id cinder        ls vms)
+[//]: # (check: rbd --id cinder        ls volumes)
+[//]: # (check: rbd --id cinder-backup ls backups)
+[//]: # (check: rbd --id nova          ls vms)
+[//]: # (check: rbd --id nova          ls volumes)
+
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
+[//]: # (test: openstack_preps)
 ### **Create pools for OpenStack services**
 
 ```bash
@@ -541,6 +563,12 @@ ceph auth rm client.testuser
 
 ---
 # RBD Volumes
+[//]: # (test: rbd)
+[//]: # (host: deployment)
+[//]: # (user: root)
+[//]: # (check: mountpoint /mnt/)
+[//]: # (check: cat /mnt/test.txt  \| grep -w RBD)
+
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # Create a pool named 'vms' for our block devices                           📋   
@@ -595,6 +623,13 @@ rbd unmap /dev/rbd/test/demo-disk
 
 ---
 # File Systems
+[//]: # (test: cephfs)
+[//]: # (host: deployment)
+[//]: # (user: root)
+[//]: # (check: ceph fs status -f json \| jq .clients[0].fs -Mr \| grep -w testfs)
+[//]: # (check: mount \| grep -w /mnt)
+[//]: # (check: mount \| grep -w ceph-fuse)
+[//]: # (check: cat /mnt/project1/document.txt \| grep -w "Stable Build")
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # Create the metadata pool (needs high-speed disks like SSDs if possible)   📋
@@ -652,6 +687,10 @@ rmdir  /mnt/project1/.snap/snapshot_backup_v1
 
 ---
 # RadosGW / S3
+[//]: # (test: radosgw_user)
+[//]: # (host: deployment)
+[//]: # (user: root)
+[//]: # (check: radosgw-admin user info --uid  demo-user)
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # Create a user to access S3                                                📋
@@ -664,6 +703,12 @@ radosgw-admin user info --uid  demo-user
 
 ---
 # aws-cli example
+[//]: # (test: radosgw_aws_cli)
+[//]: # (host: deployment)
+[//]: # (user: root)
+[//]: # (vars: ACCESS_KEY=$\(radosgw-admin user info --uid  demo-user | jq -Mr .keys[0].access_key\))
+[//]: # (vars: SECRET_KEY=$\(radosgw-admin user info --uid  demo-user | jq -Mr .keys[0].secret_key\))
+[//]: # (check: aws s3 ls s3://demo-bucket/project1/ \ grep -w test.txt)
 ![bg right:50% 30%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # Install and configure awscli                                              📋
@@ -679,11 +724,11 @@ cat > ~/.aws/config <<EOF
 endpoint = awscli_plugin_endpoint
 [profile default]
 s3 =
-  endpoint_url = http://s3.strg.lab.nfgd.net
+  endpoint_url = http://s3.storage.lab.nfgd.net
   signature_version = s3v4
   addressing_style = auto
 s3api =
-  endpoint_url = http://s3.strg.lab.nfgd.net
+  endpoint_url = http://s3.storage.lab.nfgd.net
 EOF
 
 cat > ~/.aws/credentials <<EOF
@@ -713,6 +758,12 @@ cat  /tmp/test.txt
 
 ---
 # mc example
+[//]: # (test: radosgw_mc_cli)
+[//]: # (host: deployment)
+[//]: # (user: root)
+[//]: # (vars: ACCESS_KEY=$\(radosgw-admin user info --uid  demo-user | jq -Mr .keys[0].access_key\))
+[//]: # (vars: SECRET_KEY=$\(radosgw-admin user info --uid  demo-user | jq -Mr .keys[0].secret_key\))
+[//]: # (check: mc cat s3/demo-bucket/project1/test.txt \| grep -w RGW)
 ![bg right:50% 30%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # Install and configure mc client                                           📋
@@ -726,7 +777,7 @@ chmod +x mc && sudo mv mc /usr/local/bin/
 
 
 # Configure
-mc alias set s3 http://s3.strg.lab.nfgd.net {ACCESS_KEY} {SECRET_KEY}
+mc alias set s3 http://s3.storage.lab.nfgd.net {ACCESS_KEY} {SECRET_KEY}
 mc alias ls
 mc --autocompletion
 source ~/.bashrc
@@ -738,10 +789,11 @@ mc cat s3/demo-bucket/project1/test.txt
 
 ---
 # Operations
-### ** Make the cluster alive*
+### **Make the cluster alive**
 ![bg right:55% 25%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 ceph osd pool create benchmark
+ceph osd pool application enable benchmark rbd
 
 rbd create  --size 10G benchmark/test
 rbd config image set   benchmark/test rbd_qos_bps_limit 1048576 # 1 MiB/s
@@ -758,8 +810,6 @@ rbd config image remove benchmark/test rbd_qos_bps_limit
 # Operations
 ### **Update system packages and reboot**
 ![bg right:55% 25%](assets/pics/ceph/icon-ceph.svg)
-
-
 ```bash
 # Stop ceph services on cephosd03 as root                                   📋
 docker ps
@@ -790,8 +840,37 @@ ceph pg dump_stuck
 
 ceph osd unset noout
 ```
+---
+# Operations
+### **Update system packages and reboot**
+![bg right:55% 25%](assets/pics/ceph/icon-ceph.svg)
+```bash
+# Let us check                                                              📋
+ceph orch ps | grep ^osd | grep -w cephosd03
 
+ceph osd ok-to-stop <OSD>
 
+ceph osd ok-to-stop <OSD> <OSD> <OSD>
+
+ceph osd crush rule ls
+
+ceph osd crush rule dump replicated_rule
+
+ceph osd crush rule rename replicated_rule replicated_osd_rule
+
+ceph osd pool get vms crush_rule
+
+ceph osd crush rule create-replicated replicated_host_rule default host
+ceph osd crush rule ls
+ceph osd crush rule dump replicated_host_rule
+
+# get pools and their rules
+ceph osd pool ls | while read p ; do echo -n "$p: "; ceph osd pool get $p crush_rule; done  | column -t
+
+# assign another rule to pools
+ceph osd pool ls | while read p ; do echo -n "$p: "; ceph osd pool set $p crush_rule replicated_host_rule; done
+```
+  
 ---
 # Operations
 ### **Add an OSD Node**
@@ -802,7 +881,7 @@ ssh  <OSD_NODE> 'sudo cp /home/deploy/.ssh/authorized_keys /root/.ssh/authorized
 ssh-copy-id -f -i /etc/ceph/id_rsa root@<OSD_NODE>
 
 # Add cephosd04 host to spec
-vim $SPEC
+vim $CEPH_SPEC
 
 # List the known hosts in cluster
 sudo ceph orch host ls
@@ -851,6 +930,10 @@ IMAGE=registry.lab.nfgd.net/quay/ceph/ceph:v$VERSION
 # check
 ceph health
 
+ceph osd set noout
+ceph osd set noscrub  
+ceph osd set nodeep-scrub
+
 # order 
 # mgr -> mon -> crash -> osd -> mds -> rgw -> rbd-mirror -> cephfs-mirror -> ceph-exporter -> iscsi -> nfs -> nvmeof
 
@@ -861,7 +944,10 @@ ceph versions
 # https://docs.ceph.com/en/latest/releases/
 
 # List available versions
-ceph orch upgrade ls
+ceph orch upgrade ls --image $IMAGE
+
+# check which components will be upgraded
+ceph orch upgrade check $IMAGE
 
 # Start an upgrade for mgr, mon
 ceph orch upgrade start --image $IMAGE --daemon-types mgr,mon
@@ -893,6 +979,10 @@ ceph orch upgrade status
 
 # continue with the rest
 ceph orch upgrade start --image $IMAGE
+
+ceph osd set noout
+ceph osd set noscrub  
+ceph osd set nodeep-scrub
 
 # Check available upgrade version for ceph packages on deployment node
 apt-cache policy ceph-common
@@ -954,7 +1044,6 @@ ceph device ls
 
 # 🛠️ Tell the cluster not to try to recover
 ceph osd set noout
-ceph osd set norecover
 
 # 🚧 Rebuild
 ceph orch ls osd --export
@@ -971,7 +1060,7 @@ ceph orch osd rm status
 ceph status
 ceph health detail
 
-ceph orch daemon rm osd.<OSD.NR> --force
+# ceph orch daemon rm osd.<OSD.NR> --force
 
 # on osdhost check if the device was zapped
 lsblk
@@ -1004,7 +1093,6 @@ ceph osd crush reweight <OSD> <WEIGHT>
 ceph config set osd osd_crush_initial_weight -1
 ceph config get osd osd_crush_initial_weight
 ceph osd unset noout
-ceph osd unset norecover
 ```
 
 ---
@@ -1090,7 +1178,6 @@ ceph osd tree
 ```bash
 # Prepare the rebuild                                                       📋
 ceph osd set noout
-ceph osd set norecover
 
 # 🩺 check if OSDs can be stopped
 ceph osd tree
@@ -1100,13 +1187,14 @@ ceph osd ok-to-stop <OSD_NR> <OSD_NR> <OSD_NR> | jq . |  head -n 25
 ceph orch host drain <hostname> [--zap-osd-devices]
 ceph orch host drain status
 ceph orch device ls  [hostname]
-ceph orch osd  rm --zap <OSD_NR> --force
-ceph orch host rm     <hostname> --force
+ceph orch host rm    <hostname> --force
+# wait
+ceph osd crush remove <hostname>
 
 # Reboot the host
 
 # Join the cluster again
-ceph orch set-managed osd.ssd
+# deployment host as depoy
 ceph orch apply -i spec.yaml
 
 # Rebuild the host
@@ -1119,7 +1207,6 @@ ceph health detail
 # ⚠️ You may want to control the recovery process – check available options
 
 ceph osd unset noout
-ceph osd unset norecover
 ```
 
 ---
@@ -1151,7 +1238,7 @@ ceph osd crush remove cephosd04
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # modify the spec                                                           📋
-vim $SPEC
+vim $CEPH_SPEC
 
 # apply
 sudo ceph orch apply -i $CEPH_SPEC
