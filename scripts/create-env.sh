@@ -13,5 +13,6 @@ NFGD_HOME="/infraguide/setup-sandbox"
 source "$NFGD_HOME/scripts/create-env"
 
 ##############################################################################
-# ssh keys of the sandbox for the hosts that deploy the lab
+# ssh keys of the sandbox for the hosts that deploy the lab, once they are up
+wait_for_ssh deployment
 scp ~/.ssh/id_* deployment:/home/deploy/.ssh/
