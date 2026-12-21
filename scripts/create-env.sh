@@ -8,8 +8,9 @@
 set -euo pipefail
 
 LAB_NAME="lab-ceph"
+NFGD_HOME="/infraguide/setup-sandbox"
 
-source /infraguide/setup-sandbox/scripts/create-env
+source "$NFGD_HOME/scripts/create-env"
 
 ##############################################################################
 # ssh keys of the sandbox for the hosts that deploy the lab
