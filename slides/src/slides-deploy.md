@@ -877,7 +877,7 @@ ceph osd pool ls | while read p ; do echo -n "$p: "; ceph osd pool set $p crush_
 ![bg right:30% 50%](assets/pics/ceph/icon-ceph.svg)
 ```bash
 # From deployment node as deploy user, prepare the new osd host             📋
-ssh  <OSD_NODE> 'sudo cp /home/deploy/.ssh/authorized_keys /root/.ssh/authorized_keys'
+ssh <OSD_NODE> 'sudo cp /home/deploy/.ssh/authorized_keys /root/.ssh/authorized_keys'
 ssh-copy-id -f -i /etc/ceph/id_rsa root@<OSD_NODE>
 
 # Add cephosd04 host to spec
@@ -980,9 +980,9 @@ ceph orch upgrade status
 # continue with the rest
 ceph orch upgrade start --image $IMAGE
 
-ceph osd set noout
-ceph osd set noscrub  
-ceph osd set nodeep-scrub
+ceph osd unset noout
+ceph osd unset noscrub
+ceph osd unset nodeep-scrub
 
 # Check available upgrade version for ceph packages on deployment node
 apt-cache policy ceph-common
