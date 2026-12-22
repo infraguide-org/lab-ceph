@@ -14,6 +14,6 @@ windows:
       - ssh -t cephosd01.strg.lab.nfgd.net sudo su -
       - ssh -t cephosd02.strg.lab.nfgd.net sudo su -
       - ssh -t cephosd03.strg.lab.nfgd.net sudo su -
-      - sudo su -
+      - ssh -t cephgra01.strg.lab.nfgd.net sudo su -
       - sudo su -
       - cd  ~/ceph
